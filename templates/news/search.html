@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load news_extras %}
+{% block title %}جستجو{% endblock %}
+
+{% block content %}
+<section class="search-head">
+  <h1 class="section-title">جستجوی هوشمند</h1>
+  <p class="section-sub">
+    Multi‑Aspect Query = ترکیب «ارتباط متن» + «محبوبیت» + «تازگی» + «علاقه‌مندی»
+  </p>
+
+  <form class="search-form" method="get">
+    <div class="search-row">
+      {{ form.q }}
+      <select name="sort" class="select">
+        {% for val, label in form.fields.sort.choices %}
+          <option value="{{ val }}" {% if sort == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="category" class="select">
+        <option value="">همه دسته‌ها</option>
+        {% for c in NAV_CATEGORIES %}
+          <option value="{{ c.id }}" {% if form.cleaned_data.category and form.cleaned_data.category.id == c.id %}selected{% endif %}>{{ c.title_fa }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn--primary" type="submit">جستجو</button>
+    </div>
+  </form>
+</section>
+
+<section class="search-results">
+  {% if results %}
+    <div class="result-grid">
+      {% for item in results %}
+        <article class="news-card news-card--compact" data-news-id="{{ item.id }}">
+          <a class="news-card__media" href="{% url 'news_detail' item.slug %}">
+            {% if item.image %}
+              <img src="{{ item.image.url }}" alt="{{ item.title }}">
+            {% elif item.image_url %}
+              <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy" referrerpolicy="no-referrer">
+            {% else %}
+              {% category_placeholder item.category.code as ph %}
+              <img src="{{ ph }}" alt="{{ item.category.title_fa }}">
+            {% endif %}
+          </a>
+          <div class="news-card__body">
+            <a class="news-card__title" href="{% url 'news_detail' item.slug %}">{{ item.title }}</a>
+            <div class="news-card__meta">
+              <span class="meta-pill">{{ item.category.title_fa }}</span>
+              <span class="meta-pill">👁 {{ item.view_counter }}</span>
+              <button class="bookmark-btn {% if item.id in bookmarked_ids %}is-on{% endif %}"
+                      data-bookmark="{{ item.id }}"
+                      title="بوکمارک">
+                {% if item.id in bookmarked_ids %}★{% else %}☆{% endif %}
+              </button>
+            </div>
+
+            {% if scored %}
+              {% for s in scored %}
+                {% if s.item.id == item.id %}
+                  <div class="score-bars">
+                    <div class="bar">
+                      <span>ارتباط</span>
+                      <i style="--w: {{ s.breakdown.relevance|floatformat:2 }};"></i>
+                    </div>
+                    <div class="bar">
+                      <span>محبوبیت</span>
+                      <i style="--w: {{ s.breakdown.popularity|floatformat:2 }};"></i>
+                    </div>
+                    <div class="bar">
+                      <span>تازگی</span>
+                      <i style="--w: {{ s.breakdown.recency|floatformat:2 }};"></i>
+                    </div>
+                    <div class="bar">
+                      <span>علاقه</span>
+                      <i style="--w: {{ s.breakdown.interest|floatformat:2 }};"></i>
+                    </div>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+
+            <p class="news-card__excerpt">{{ item.short_body }}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <b>چیزی پیدا نشد.</b>
+      <div>یک عبارت دیگر امتحان کنید یا فیلترها را تغییر دهید.</div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/bookmark.js' %}"></script>
+{% endblock %}

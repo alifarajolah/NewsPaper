@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}خانه{% endblock %}
+
+{% block content %}
+<section class="hero hero--minimal">
+  <div class="hero-left">
+    <div class="hero-cta hero-cta--center">
+      <a class="btn btn--primary" href="{% url 'login' %}">ورود</a>
+      <a class="btn btn--ghost" href="{% url 'register' %}">ثبت‌نام</a>
+    </div>
+
+    <div class="hint-row hint-row--center">
+      <span class="hint-pill">🔥</span>
+      <span class="hint-pill">🎯</span>
+      <span class="hint-pill">☀/☾</span>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="sphere-card sphere-card--silent" id="heroCard" aria-hidden="true">
+      <div class="sphere-card__glow"></div>
+      <div class="sphere-card__content">
+        <div class="silent-lines">
+          <div class="sline"></div>
+          <div class="sline"></div>
+          <div class="sline"></div>
+          <div class="sline"></div>
+          <div class="sline"></div>
+        </div>
+        <div class="silent-badges">
+          <span class="sb">LIVE</span>
+          <span class="sb">TREND</span>
+          <span class="sb">BREAK</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Subtle tilt for hero card (no external libs)
+  (function () {
+    const card = document.getElementById('heroCard');
+    if (!card) return;
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (py - 0.5) * -10;
+      const ry = (px - 0.5) * 12;
+      card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(0)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+  })();
+</script>
+{% endblock %}

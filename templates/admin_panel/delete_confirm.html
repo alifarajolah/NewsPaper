@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}حذف خبر | مدیریت{% endblock %}
+{% block content %}
+<section class="admin-delete">
+  <h1 class="section-title">حذف خبر</h1>
+  <p class="section-sub">آیا مطمئن هستید می‌خواهید این خبر حذف شود؟</p>
+
+  <div class="danger-card">
+    <b>{{ item.title }}</b>
+    <div class="muted">{{ item.category.title_fa }} • 👁 {{ item.view_counter }}</div>
+  </div>
+
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button class="btn btn--danger" type="submit">بله، حذف کن</button>
+    <a class="btn btn--ghost" href="{% url 'admin_panel_list' %}">لغو</a>
+  </form>
+</section>
+{% endblock %}

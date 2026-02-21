@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}آمار{% endblock %}
+
+{% block content %}
+<section class="dash-head">
+  <h1 class="section-title">داشبورد ترندینگ</h1>
+  <p class="section-sub">نمای کلی از وضعیت اخبار و بازدیدها</p>
+
+  <div class="dash-kpis">
+    <div class="kpi-box">
+      <div class="kpi-label">تعداد اخبار</div>
+      <div class="kpi-val">{{ total_news }}</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label">مجموع بازدید</div>
+      <div class="kpi-val">{{ total_views }}</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label">حالت</div>
+      <div class="kpi-val">Live</div>
+    </div>
+  </div>
+</section>
+
+<section class="dash-grid">
+  <div class="dash-card">
+    <h2 class="dash-title">توزیع بازدید بر اساس دسته</h2>
+    <canvas id="viewsChart" height="160"></canvas>
+    <p class="dash-hint">این نمودار با Chart.js ساخته شده است.</p>
+  </div>
+
+  <div class="dash-card">
+    <h2 class="dash-title">بازدیدها در ۷ روز اخیر</h2>
+    <canvas id="viewsTimeline" height="160"></canvas>
+    <p class="dash-hint">این نمودار براساس ViewEvent (ثبت هر بازدید) ساخته می‌شود.</p>
+  </div>
+
+  <div class="dash-card">
+    <h2 class="dash-title">ترندینگ ۲۴ ساعت اخیر</h2>
+    <ol class="trend-list">
+      {% for it in trending %}
+        <li>
+          <a href="{% url 'news_detail' it.slug %}">{{ it.title }}</a>
+          <span class="muted">• {{ it.category.title_fa }}</span>
+          <span class="muted">• 👁 {{ it.view_counter }}</span>
+          <span class="muted">• 🔥 {{ it.views_24h }}</span>
+        </li>
+      {% empty %}
+        <li class="muted">برای نمایش ترندینگ، چند خبر را باز کنید تا ViewEvent ثبت شود.</li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  <div class="dash-card">
+    <h2 class="dash-title">Top خبرها در هر دسته</h2>
+    <div class="topcats">
+      {% for cat, items in top_by_cat %}
+        <div class="topcat">
+          <div class="topcat-head">
+            <span class="cat-badge">{{ cat.title_fa }}</span>
+            <span class="muted">Top 5</span>
+          </div>
+          <ol class="topcat-list">
+            {% for it in items %}
+              <li>
+                <a href="{% url 'news_detail' it.slug %}">{{ it.title }}</a>
+                <span class="muted">👁 {{ it.view_counter }}</span>
+              </li>
+            {% empty %}
+              <li class="muted">خبری موجود نیست.</li>
+            {% endfor %}
+          </ol>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  (function(){
+    const labels = {{ chart_labels|safe }};
+    const timelineLabels = {{ views_by_day_labels|safe }};
+    const timelineValues = {{ views_by_day_values|safe }};
+    const values = {{ chart_values|safe }};
+    const ctx = document.getElementById('viewsChart');
+    if (!ctx || !window.Chart) return;
+
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: values
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+
+    const ctx2 = document.getElementById('viewsTimeline');
+    if (ctx2){
+      new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels: timelineLabels,
+          datasets: [{
+            data: timelineValues,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { ticks: { maxRotation: 0 } }
+          }
+        }
+      });
+    }
+
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}مدیریت اخبار {% endblock %}
+
+{% block content %}
+<section class="admin-head">
+  <div>
+    <h1 class="section-title">پنل مدیریت اخبار</h1>
+    <p class="section-sub">CRUD کامل + Import از تلگرام خبرگزاری فارس</p>
+  </div>
+
+  <div class="admin-actions">
+    <a class="btn btn--primary" href="{% url 'admin_panel_create' %}">+ خبر جدید</a>
+    <a class="btn btn--ghost" href="{% url 'admin_panel_import_fars' %}?limit=20">Import فارس (20)</a>
+    <a class="btn btn--ghost" href="{% url 'admin_panel_import_fars' %}?limit=50">Import فارس (50)</a>
+  </div>
+</section>
+
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>عنوان</th>
+        <th>دسته</th>
+        <th>بازدید</th>
+        <th>زمان</th>
+        <th>عملیات</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+        <tr>
+          <td class="td-title">
+            <a href="{% url 'news_detail' it.slug %}">{{ it.title }}</a>
+            <div class="muted tiny">{{ it.source_name }} {% if it.source_url %}• <a class="link" href="{{ it.source_url }}" target="_blank">منبع</a>{% endif %}</div>
+          </td>
+          <td><span class="cat-badge">{{ it.category.title_fa }}</span></td>
+          <td>👁 {{ it.view_counter }}</td>
+          <td class="muted">{{ it.published_at|date:"Y/m/d H:i" }}</td>
+          <td>
+            <a class="btn btn--mini" href="{% url 'admin_panel_edit' it.id %}">ویرایش</a>
+            <a class="btn btn--mini btn--danger" href="{% url 'admin_panel_delete' it.id %}">حذف</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">چیزی برای نمایش نیست.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

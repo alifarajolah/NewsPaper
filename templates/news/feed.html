@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load news_extras %}
+{% block title %}فید{% endblock %}
+{% block body_class %}has-ticker{% endblock %}
+
+{% block content %}
+<section class="feed-head">
+  <div>
+    <h1 class="section-title">فید</h1>
+</div>
+
+  <div class="feed-actions">
+    <a class="btn btn--ghost" href="{% url 'onboarding' %}">ویرایش علاقه‌مندی‌ها</a>
+    <a class="btn btn--primary" href="{% url 'search' %}">جستجو 🔎</a>
+  </div>
+</section>
+
+<div class="live-indicator">
+  <span class="live-dot"></span>
+  <span>زنده</span>
+</div>
+
+
+<div class="trending-strip">
+  <div class="trending-title">ترند لحظه‌ای</div>
+  <div class="trending-items" id="trendingStrip" aria-live="polite">
+    <span class="muted">در حال بارگذاری…</span>
+  </div>
+</div>
+
+
+{% for cat, items in grouped %}
+  <section class="cat-section" data-cat="{{ cat.code }}">
+    <div class="cat-head">
+      <div class="cat-title">
+        <span class="cat-badge">{{ cat.title_fa }}</span>
+        <span class="cat-desc">{{ cat.description }}</span>
+      </div>
+      <a class="cat-more" href="{% url 'search' %}?category={{ cat.id }}">نمایش همه →</a>
+    </div>
+
+    <div class="card-row">
+      {% for item in items %}
+        <article class="news-card" data-news-id="{{ item.id }}" data-updated-at="{{ item.updated_at|date:'c' }}">
+          <a class="news-card__media" href="{% url 'news_detail' item.slug %}">
+            {% if item.image %}
+              <img src="{{ item.image.url }}" alt="{{ item.title }}">
+            {% elif item.image_url %}
+              <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy" referrerpolicy="no-referrer">
+            {% else %}
+              {% category_placeholder item.category.code as ph %}
+              <img src="{{ ph }}" alt="{{ item.category.title_fa }}">
+            {% endif %}
+            <span class="news-card__chip">{{ item.category.title_fa }}</span>
+          </a>
+
+          <div class="news-card__body">
+            <a class="news-card__title" href="{% url 'news_detail' item.slug %}">
+              {{ item.title }}
+            </a>
+
+            <div class="news-card__meta">
+              <span class="meta-pill">
+                👁 <b class="view-count">{{ item.view_counter }}</b>
+              </span>
+              <span class="meta-pill">
+                🕒 {{ item.published_at|date:"Y/m/d H:i" }}
+              </span>
+
+              <button class="bookmark-btn {% if item.id in bookmarked_ids %}is-on{% endif %}"
+                      data-bookmark="{{ item.id }}"
+                      title="بوکمارک">
+                {% if item.id in bookmarked_ids %}★{% else %}☆{% endif %}
+              </button>
+            </div>
+
+            <p class="news-card__excerpt">{{ item.short_body }}</p>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-state">برای این دسته خبری ثبت نشده است.</div>
+      {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.NS_POLL_INTERVAL = {{ poll_interval_ms|default:3000 }};
+</script>
+<script src="{% static 'js/live_updates.js' %}"></script>
+<script src="{% static 'js/bookmark.js' %}"></script>
+<script src="{% static 'js/trending_strip.js' %}"></script>
+{% endblock %}

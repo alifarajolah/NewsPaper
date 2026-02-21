@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load news_extras %}
+{% block title %}خبر{% endblock %}
+
+{% block content %}
+<section class="detail">
+  <div class="detail-hero">
+    <div class="detail-media">
+      {% if item.image %}
+        <img src="{{ item.image.url }}" alt="{{ item.title }}">
+      {% elif item.image_url %}
+        <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy" referrerpolicy="no-referrer">
+      {% else %}
+        {% category_placeholder item.category.code as ph %}
+        <img src="{{ ph }}" alt="{{ item.category.title_fa }}">
+      {% endif %}
+      <div class="detail-overlay"></div>
+      <div class="detail-chips">
+        <span class="chip">{{ item.category.title_fa }}</span>
+        <span class="chip">👁 {{ item.view_counter }}</span>
+        <span class="chip">⏱ {{ item.body|reading_time }} دقیقه</span>
+      </div>
+    </div>
+
+    <div class="detail-head">
+      <h1 class="detail-title">{{ item.title }}</h1>
+      <div class="detail-meta">
+        <span>🕒 {{ item.published_at|date:"Y/m/d H:i" }}</span>
+        <span class="sep">•</span>
+        <span>منبع: {{ item.source_name }}</span>
+        {% if item.source_url %}
+          <span class="sep">•</span>
+          <a class="link" href="{{ item.source_url }}" target="_blank" rel="noopener">لینک منبع</a>
+        {% endif %}
+      </div>
+
+      <div class="detail-actions">
+        <button class="btn btn--ghost" id="copyLink">کپی لینک</button>
+        <button class="btn btn--ghost" id="ttsBtn" title="خواندن متن" aria-label="Text to speech">🔊 خواندن</button>
+
+        <button class="btn btn--primary"
+                id="bookmarkBtn"
+                data-bookmark="{{ item.id }}"
+                data-state="{% if is_bookmarked %}on{% else %}off{% endif %}">
+          {% if is_bookmarked %}★ بوکمارک شد{% else %}☆ بوکمارک{% endif %}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <article class="detail-body">
+    {% for p in item.body.splitlines %}
+      {% if p.strip %}
+        <p>{{ p }}</p>
+      {% endif %}
+    {% endfor %}
+  </article>
+
+  <div class="detail-back">
+    <a class="btn btn--ghost" href="{% url 'feed' %}">← برگشت به فید</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function(){
+    const btn = document.getElementById('copyLink');
+    if (btn) btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        btn.textContent = 'کپی شد ✅';
+        setTimeout(()=> btn.textContent = 'کپی لینک', 1400);
+      } catch(e) {
+        btn.textContent = 'خطا';
+      }
+    });
+  })();
+</script>
+<script src="{% static 'js/bookmark.js' %}"></script>
+<script src="{% static 'js/tts.js' %}"></script>
+{% endblock %}

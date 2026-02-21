@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}علاقه‌مندی‌ها{% endblock %}
+{% block content %}
+<section class="onboarding">
+  <div class="onboarding-head">
+    <h1 class="section-title">کدوم خبرها برات جذاب‌تره؟</h1>
+    <p class="section-sub">حداقل یک دسته رو انتخاب کن تا فید اختصاصی‌ات ساخته بشه.</p>
+  </div>
+
+  <form method="post" class="onboarding-form">
+    {% csrf_token %}
+
+    <div class="cat-grid">
+      {% for cat in categories %}
+        <label class="cat-card" data-tilt>
+          <input type="checkbox" name="interests" value="{{ cat.id }}"
+                 {% if cat.id in selected_ids %}checked{% endif %} />
+          <div class="cat-card__inner">
+            <div class="cat-card__icon">✨</div>
+            <div class="cat-card__title">{{ cat.title_fa }}</div>
+            <div class="cat-card__desc">{{ cat.description }}</div>
+            <div class="cat-card__hint">انتخاب</div>
+          </div>
+        </label>
+      {% endfor %}
+    </div>
+
+    {% if form.errors %}
+      <div class="form-errors">
+        {{ form.errors }}
+      </div>
+    {% endif %}
+
+    <button class="btn btn--primary" type="submit">ذخیره و رفتن به فید</button>
+  </form>
+</section>
+
+<script>
+  // 3D tilt effect for category cards
+  (function(){
+    const cards = document.querySelectorAll('[data-tilt]');
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rx = (py - 0.5) * -10;
+        const ry = (px - 0.5) * 12;
+        card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(0)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+    });
+  })();
+</script>
+{% endblock %}

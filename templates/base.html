@@ -1,0 +1,106 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}خانه{% endblock %}</title>
+
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body class="ns-body {% block body_class %}{% endblock %}">
+  <!-- 3D Background -->
+  <canvas id="bg3d" aria-hidden="true"></canvas>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="broadcast-overlay scanlines" aria-hidden="true"></div>
+  <div class="broadcast-overlay noise" aria-hidden="true"></div>
+
+  <header class="ns-header">
+    <a class="brand" href="{% url 'landing' %}" aria-label="خانه">
+      <span class="brand-mark">◉</span>
+    </a>
+
+    <nav class="top-nav">
+      {% if user.is_authenticated %}
+        <a class="nav-link" href="{% url 'feed' %}">فید</a>
+        <a class="nav-link" href="{% url 'search' %}">جستجو</a>
+        <a class="nav-link" href="{% url 'dashboard' %}">آمار</a>
+        {% if user.is_staff %}
+          <a class="nav-link nav-link--accent" href="{% url 'admin_panel_list' %}">مدیریت</a>
+        {% endif %}
+      {% else %}
+        <a class="nav-link" href="{% url 'login' %}">ورود</a>
+        <a class="nav-link nav-link--accent" href="{% url 'register' %}">ثبت‌نام</a>
+      {% endif %}
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="hypeToggle" title="حالت خفن" aria-label="Hype Mode">
+        <span class="icon">🔥</span>
+      </button>
+      <button class="icon-btn" id="focusToggle" title="حالت تمرکز" aria-label="Focus Mode">
+        <span class="icon">🎯</span>
+      </button>
+
+      <button class="icon-btn" id="themeToggle" title="تغییر تم" aria-label="Toggle theme">
+        <span class="icon">☾</span>
+      </button>
+
+      {% if user.is_authenticated %}
+        <div class="user-chip">
+          <span class="user-dot"></span>
+          <span class="user-name">{{ user.username }}</span>
+          <a class="user-logout" href="{% url 'logout' %}">خروج</a>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="toast-stack">
+      {% for message in messages %}
+        <div class="toast toast--{{ message.tags|default:'info' }}">
+          <div class="toast-title">
+            {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}⛔{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+            <span>{{ message }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="ns-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="tickerBar" class="ticker-bar is-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Mobile nav (shown on small screens) -->
+  <nav class="mobile-nav" aria-label="ناوبری موبایل">
+    {% if user.is_authenticated %}
+      <a class="mnav-link" href="{% url 'feed' %}"><span class="mnav-ico">📰</span><span class="mnav-txt">فید</span></a>
+      <a class="mnav-link" href="{% url 'search' %}"><span class="mnav-ico">🔎</span><span class="mnav-txt">جستجو</span></a>
+      <a class="mnav-link" href="{% url 'dashboard' %}"><span class="mnav-ico">📊</span><span class="mnav-txt">آمار</span></a>
+      <a class="mnav-link" href="{% url 'onboarding' %}"><span class="mnav-ico">⚙️</span><span class="mnav-txt">علاقه‌مندی</span></a>
+      <a class="mnav-link" href="{% url 'logout' %}"><span class="mnav-ico">🚪</span><span class="mnav-txt">خروج</span></a>
+    {% else %}
+      <a class="mnav-link" href="{% url 'login' %}"><span class="mnav-ico">🔑</span><span class="mnav-txt">ورود</span></a>
+      <a class="mnav-link" href="{% url 'register' %}"><span class="mnav-ico">✨</span><span class="mnav-txt">ثبت‌نام</span></a>
+    {% endif %}
+  </nav>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/ticker.js' %}"></script>
+
+  <!-- Three.js background -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="{% static 'js/three_bg.js' %}"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
